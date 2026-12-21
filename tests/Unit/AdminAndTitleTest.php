@@ -98,6 +98,24 @@ it('trims the title before cutting', function (): void {
     expect(text_cut("  Padded title  \n", 27, true))->toBe('Padded title');
 });
 
+it('returns a title whole when it fits the limit exactly', function (): void {
+    expect(text_cut('Hello world', 11, true))->toBe('Hello world')
+        ->and(text_cut('Twenty-seven characters, ok', 27, true))->toBe('Twenty-seven characters, ok');
+});
+
+it('cuts at a space that sits exactly at the limit', function (): void {
+    expect(text_cut('a bcd efg', 5, true))->toBe('a bcd...');
+});
+
+it('cuts at the last space before the limit when the next one lies just past it', function (): void {
+    expect(text_cut('a bcd efg', 4, true))->toBe('a...');
+});
+
+it('adds no ellipsis to a cut that kept nothing, with or without dots', function (): void {
+    expect(text_cut('Hello', 0, false))->toBe('')
+        ->and(text_cut('Hello', 0, true))->toBe('');
+});
+
 it('counts the ellipsis only when the cut removed something', function (): void {
     expect(text_cut('Exactly twenty-seven char', 27, true))->toBe('Exactly twenty-seven char');
 });

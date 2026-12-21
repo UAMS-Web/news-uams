@@ -235,8 +235,10 @@ it('adds the page when it is the front page but not the posts page, unless it is
 it('skips an ancestor that is not a page', function (): void {
     $items = breadcrumbsFor(['page' => true, 'ancestors' => [3, 5], 'missing_pages' => [3]]);
 
-    expect($items)->not->toContain('page-3')
-        ->toContain('page-5');
+    expect($items)->toBe(breadcrumbsWrap(
+        '<li><a href="https://example.test/page-5/" title="Page &quot;5&quot;">Page "5"</a></li>'
+        .'<li  class="current" ><span>Page "7"</span></li>'
+    ));
 });
 
 it('skips an empty ancestor id', function (): void {

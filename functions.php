@@ -186,9 +186,8 @@ function get_uams_breadcrumbs(): string
     // If the current view is a page then the breadcrumbs will be parent pages.
     elseif (is_page()) {
 
-        if (! is_home() || ! is_front_page()) {
-            $ancestors[] = $post->ID;
-        }
+        // The page itself ends the trail. On the front page the trail below prints nothing at all.
+        $ancestors[] = $post->ID;
 
         if (! is_front_page()) {
             foreach (array_filter($ancestors) as $index => $ancestor) {
@@ -473,9 +472,11 @@ function add_img_column($column_array): array
 {
     // I want to add my column at the beginning, so I use array_slice()
     // in other cases $column_array['featured_image'] = 'Featured Image' will be enough
-    $column_array = array_slice($column_array, 0, 1, true)
+    // Column keys are strings, which array_slice() always keeps. The union keeps the first array's value
+    // for a key already present, so the first column is not repeated.
+    $column_array = array_slice($column_array, 0, 1)
     + ['img' => 'Featured Image'] // our new column for featured images
-    + array_slice($column_array, 1, null, true);
+    + $column_array;
 
     return $column_array;
 }
@@ -487,7 +488,7 @@ function add_img_column($column_array): array
  */
 function manage_img_column($column_name, $post_id)
 {
-    if ($column_name == 'img') {
+    if ($column_name === 'img') {
         echo get_the_post_thumbnail($post_id, 'thimble');
     }
 
@@ -526,8 +527,14 @@ function ap_date($string_date): string
         'Sept.', 'Oct.', 'Nov.', 'Dec.',
     ];
 
+    // Equivalent: a non-string value read as `true` reaches date() as second 1 of the epoch, the same date as second 0.
+    // @pest-mutate-ignore: FalseToTrue
     $timestamp = is_string($string_date) ? strtotime($string_date) : false;
+    // Equivalent: a `false` that skips this branch reaches date() as 0, the value the branch would have set.
+    // @pest-mutate-ignore: FalseToTrue
     if ($timestamp === false) {
+        // Equivalent: second 1 of the epoch prints the same date as second 0.
+        // @pest-mutate-ignore: IncrementInteger
         $timestamp = 0;
     }
 
@@ -674,8 +681,9 @@ function uamswp_before_after($content)
 /**
  * Cut a title to at most `$length` characters, at a space, for the mobile sidebar button.
  *
- * A title with no space within the first `$length` characters is cut at `$length` itself, and a
- * `$length` below zero cuts it to nothing.
+ * A title that fits within `$length` characters is returned whole. A longer one is cut at the last
+ * space at or before position `$length`, or at `$length` itself when there is none, and `$dots`
+ * adds an ellipsis to a cut that kept something. A `$length` of zero or less cuts it to nothing.
  *
  * Moved here from content-post.php, which declared it each time the template was included.
  *
@@ -685,23 +693,18 @@ function uamswp_before_after($content)
  */
 function text_cut($text, $length, $dots): string
 {
-    // $text =get_the_title();
     $text = trim(preg_replace('#[\s\n\r\t]{2,}#', ' ', $text)); // @phpstan-ignore argument.type (the pattern is valid and has no /u flag, so preg_replace does not return null)
-    $text_temp = $text;
-    $requested = max(0, $length);
-    while ($length > 0 && substr($text, $length, 1) !== ' ') {
-        $length--;
-        if ($length > strlen($text)) {
-            break;
-        }
-    }
-    // No space within the limit: cut at the limit.
-    if ($length < 1) {
-        $length = $requested;
-    }
-    $text = substr($text, 0, $length);
+    $length = max(0, $length);
 
-    return $text.(($dots == true && $text !== '' && strlen($text_temp) > $length) ? '...' : '');
+    if (strlen($text) <= $length) {
+        return $text;
+    }
+
+    // The text is trimmed, so a space is never at position 0.
+    $space = strrpos(substr($text, 0, $length + 1), ' ');
+    $text = substr($text, 0, $space === false ? $length : $space);
+
+    return $text.($dots && $text !== '' ? '...' : '');
 }
 
 /**

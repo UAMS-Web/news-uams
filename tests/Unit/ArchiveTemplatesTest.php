@@ -199,6 +199,10 @@ it('queries every news release, newest first', function (): void {
     expect(QueryLog::$received)->toBe([['category_name' => 'news-release', 'posts_per_page' => -1, 'order' => 'DESC']]);
 });
 
+it('prints the header before the news release page', function (): void {
+    expect(newsReleaseRender([]))->toStartWith('[header]');
+});
+
 it('prints an empty list when there are no news releases', function (): void {
     expect(newsReleaseList(newsReleaseRender([])))->toBe('<ul class="archives"> </section><!-- #spotlight --> </div> </div> [sidebar] </div> </div> [footer]');
 });

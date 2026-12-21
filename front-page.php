@@ -59,7 +59,10 @@ if ($featured_posts->have_posts()) {
               </div>
             </article>
 
-          <?php $i++; ?>
+          <?php
+          // Equivalent: the counter is only compared with 1, which it leaves after the first card whichever way it moves.
+          // @pest-mutate-ignore: PostIncrementToPostDecrement
+          $i++; ?>
         <?php }
     } ?>
 
@@ -124,6 +127,8 @@ $i = 0;
 if ($more_posts->have_posts()) {
     // var_dump ($more_posts);
     while ($more_posts->have_posts()) {
+        // Equivalent: counting down from 0 gives the same odd and even turns as counting up.
+        // @pest-mutate-ignore: PostIncrementToPostDecrement
         $i++;
         if ($i % 2 === 0) {
             $more_posts->next_post();
@@ -152,13 +157,17 @@ if ($more_posts->have_posts()) {
             <?php }
         } ?>
 
-            <?php $i = 0;
-    rewind_posts(); ?>
+            <?php
+    // The second column reads $more_posts again from the start: WP_Query::have_posts() rewinds a
+    // query when its loop ends.
+    $i = 0; ?>
 
             </div><!-- .col-md-4 -->
             <div class="col-md-4 cards">
             <?php
     while ($more_posts->have_posts()) {
+        // Equivalent: counting down from 0 gives the same odd and even turns as counting up.
+        // @pest-mutate-ignore: PostIncrementToPostDecrement
         $i++;
         if (($i % 2) !== 0) {
             $more_posts->next_post();
