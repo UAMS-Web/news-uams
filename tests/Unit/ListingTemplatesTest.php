@@ -80,7 +80,6 @@ function listingRender(string $file, array $queues, array $thumbnails = [], arra
         echo 'author-'.currentPost()->ID;
     });
     when('do_shortcode')->alias(fn (string $code): string => '['.$code.']');
-    when('rewind_posts')->justReturn();
     when('posts_nav_link')->alias(function (string $sep, string $prev, string $next): void {
         echo '[nav '.$sep.'|'.$prev.'|'.$next.']';
     });

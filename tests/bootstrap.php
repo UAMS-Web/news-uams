@@ -44,6 +44,13 @@ class WP_Query
 
     public int $current_post = -1;
 
+    /**
+     * How many times have_posts() has answered true since the loop last moved to a post. A template
+     * asks it at most twice before moving (an `if` around a `while`), so a count past the limit is
+     * a loop that never advances, which would otherwise run until the test times out.
+     */
+    private int $checks_without_moving = 0;
+
     /** @param array<string, mixed> $args */
     public function __construct(array $args = [])
     {
@@ -51,9 +58,16 @@ class WP_Query
         $this->posts = array_shift(QueryLog::$queue) ?? [];
     }
 
+    /**
+     * @throws LogicException When the loop asks again and again without moving to a post.
+     */
     public function have_posts(): bool
     {
         if ($this->current_post + 1 < count($this->posts)) {
+            if (++$this->checks_without_moving > 10) {
+                throw new LogicException('The loop asked have_posts() more than 10 times without moving to a post.');
+            }
+
             return true;
         }
 
@@ -64,12 +78,14 @@ class WP_Query
 
     public function the_post(): void
     {
+        $this->checks_without_moving = 0;
         $this->current_post++;
         $GLOBALS['post'] = $this->posts[$this->current_post];
     }
 
     public function next_post(): object
     {
+        $this->checks_without_moving = 0;
         $this->current_post++;
 
         return $this->posts[$this->current_post];

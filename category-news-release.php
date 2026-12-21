@@ -100,18 +100,20 @@ if ($query->have_posts()) {
     while ($query->have_posts()) {
         $query->the_post();
 
-        $post_year = get_the_time('Y');
+        $post_year = uams_news_text(get_the_time('Y'));
         $post_month = ucfirst(uams_news_text(get_the_time('F')));
 
         // A new year closes the open month as well as the open year, and always opens its first month.
-        if (($post_month !== $month || $post_year != $year) && $month !== '') {
+        if (($post_month !== $month || $post_year !== $year) && $month !== '') {
             echo '</ul></li>';
         }
-        if ($post_year != $year && $year != '') {
+        if ($post_year !== $year && $year !== '') {
             echo '</ul></li>';
         }
-        if ($post_year != $year) {
+        if ($post_year !== $year) {
             $year = $post_year;
+            // Equivalent: any value but the post's own month name opens that month below; the empty string says none is open.
+            // @pest-mutate-ignore: EmptyStringToNotEmpty
             $month = '';
             echo '<li><h2>'.$year.'</h2><ul class="monthly-archives">';
         }

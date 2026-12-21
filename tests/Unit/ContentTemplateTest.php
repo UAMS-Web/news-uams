@@ -45,6 +45,11 @@ function contentRender(array $state = []): string
     when('is_archive')->justReturn($s['archive']);
     when('get_post_thumbnail_id')->justReturn($s['thumbnail_id']);
     when('get_post_meta')->alias(function (int $id, string $key, bool $single) use ($s): mixed {
+        // Every value the template reads is a single one; a list read would print as an array.
+        if (! $single) {
+            throw new LogicException('get_post_meta() asked for every value of '.$key);
+        }
+
         if ($id === 99) {
             return $key === '_wp_attachment_image_alt' ? 'Alt "text"' : ($key === '_media_credit' ? $s['credit'] : 'wrong key');
         }
@@ -120,6 +125,15 @@ it('leaves the credit out of the featured image when the attachment has none', f
 
     expect($output)->not->toContain('wp-media-credit')
         ->toContain('wp-caption-text');
+});
+
+it('prints nothing in place of the credit when the attachment has none', function (): void {
+    expect(contentRender(['single' => true, 'thumbnail_id' => 99]))->toStartWith(
+        '<p class="featured-image"> <a href="https://example.test/full-7-full.jpg" title="Alt &quot;text&quot;" data-title="Attachment &lt;title&gt;" data-caption="">'
+        .' <span class="screen-reader-text">View Larger Image</span>'
+        .' [thumbnail "post-image" []]'
+        .' </a> </p> <h1>The Title</h1>'
+    );
 });
 
 it('prints no featured image for a single post without a thumbnail', function (): void {

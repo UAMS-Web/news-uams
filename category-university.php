@@ -27,7 +27,6 @@
                   'posts_per_page' => 2, // One Big, six small
                   'category_name' => 'featured+university']
           );
-            $i = 1;
 
             if ($featured_posts->have_posts()) {
                 while ($featured_posts->have_posts()) {
@@ -51,7 +50,6 @@
               </div>
             </article>
 
-          <?php $i++; ?>
         <?php }
                 } ?>
 

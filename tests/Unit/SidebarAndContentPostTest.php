@@ -27,7 +27,7 @@ function sidebarRender(array $state = []): string
     when('get_the_ID')->justReturn(7);
     when('is_single')->justReturn($s['single']);
     when('get_field')->alias(fn (string $selector, int $id): mixed => $selector === 'news_release_pdf_url' && $id === 7 ? $s['pdf'] : 'wrong call');
-    when('get_post_meta')->alias(fn (int $id, string $key, bool $single): mixed => $id === 7 && $key === 'media_contact' && $single ? $s['contact'] : 'wrong call');
+    when('get_post_meta')->alias(fn (int $id, string $key, bool $single): mixed => $id === 7 && $key === 'media_contact' && $single ? $s['contact'] : throw new LogicException('wrong get_post_meta() call'));
     when('uams_sidebar_menu')->alias(function (): void {
         echo '[sidebar menu]';
     });
@@ -156,6 +156,11 @@ it('prints the title, the cut title in the button, the mobile menu and the conte
 
 it('prints a short title whole in the button', function (): void {
     expect(contentPostRender('Short', false))->toContain('<div id="mobile-sidebar-title" class="page_item"> Short </div>');
+});
+
+it('cuts the title in the button at 27 characters', function (): void {
+    expect(contentPostRender('Abcdefghijklmnopqrstuvwxyz12', false))->toContain('<div id="mobile-sidebar-title" class="page_item"> Abcdefghijklmnopqrstuvwxyz1... </div>')
+        ->and(contentPostRender('Abcdefghijklmnopqrstuvwxyz1', false))->toContain('<div id="mobile-sidebar-title" class="page_item"> Abcdefghijklmnopqrstuvwxyz1 </div>');
 });
 
 it('prints the boilerplate when the post includes it', function (): void {
