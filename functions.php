@@ -765,3 +765,6 @@ function uams_news_register(): void
 }
 
 uams_news_register();
+
+// Seeded for the floor lint control on #130; reverted in the next commit.
+final class News_Uams_Floor_Lint_Seed { const string SEED = 'seed'; }
