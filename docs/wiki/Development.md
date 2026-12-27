@@ -2,8 +2,6 @@
 
 <!-- cspell:ignore phpstan phpunit uams -->
 
-Written against v1.4.2.
-
 The theme ships no Composer dependencies. `composer.json` exists only for the development tools: Pest with Brain Monkey for the tests, and Pint, Rector and PHPStan for the code checks.
 
 ## Setting up

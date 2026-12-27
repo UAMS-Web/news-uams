@@ -2,8 +2,6 @@
 
 <!-- cspell:ignore fullcontent multisite -->
 
-Written against v1.4.2.
-
 - [The plugin notice will not go away](#the-plugin-notice-will-not-go-away)
 - [There is no News Settings menu](#there-is-no-news-settings-menu)
 - [A story does not appear in a landing page's top slot](#a-story-does-not-appear-in-a-landing-pages-top-slot)
