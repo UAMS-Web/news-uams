@@ -9,7 +9,7 @@ At the end of this page the theme is active on a WordPress site, with every plug
 | Requirement | Version or source | Why |
 | --- | --- | --- |
 | WordPress | 6.8 or later (`Requires at least` in `style.css` since v1.4.2) | The code is analyzed by PHPStan against the WordPress 6.8 stubs. |
-| PHP | 8.2 or later (`Requires PHP` in `style.css`) | Every shipped PHP file is linted under 8.2 in CI. |
+| PHP | 8.2 or later (`Requires PHP` in `style.css`) | Every PHP file the download holds is linted under 8.2 in CI. |
 | Parent theme | `uams-2016` (`Template` in `style.css`) | The header, footer, menus and sidebar functions come from the parent. |
 | Meta Box | [wordpress.org/plugins/meta-box](https://wordpress.org/plugins/meta-box/) | Every custom field and the settings page are Meta Box fields. |
 | MB Settings Page | [metabox.io/plugins/mb-settings-page](https://metabox.io/plugins/mb-settings-page/) | Supplies the [News Settings](News-Settings.md) page. Not on wordpress.org. |

@@ -1,15 +1,10 @@
 name: CI
-# cspell:ignore thinstrip shivammathur
+# cspell:ignore thinstrip
 
 # Calls the shared job chain in UAMS-Web/uams-ci-workflows (source: `.claude/skills/code-quality/templates/ci-reusable.yml`
 # in UAMS-Web/uams-claude-skills) for the repository-wide checks: Composer validate, synced files and workflow
 # copies, no-emoji, aggregate-needs, Pint, Rector, PHPStan and the Pest unit suite. This repository is public,
 # so Actions minutes are free and no job is gated on RUN_REMOTE_CI.
-#
-# Kept as a job of its own, beside the call:
-# - `lint-floor` parses every shipped PHP file under PHP 8.2, the supported floor. It was the plain
-#   workflow `lint-floor.yml` (UAMS-Web/news-uams#8) and is moved here unchanged so `CI` covers it. The
-#   chain's own `floor-lint` job is not used: it runs `scripts/lint-floor.php`, which this theme does not have.
 #
 # Inputs to the call:
 # - `linux-only: false`: the unit tests run on Linux, Windows and macOS, and the chain decides which other jobs do
@@ -19,6 +14,11 @@ name: CI
 #   A new first-party PHP file is added here, to the script's `--path` and to the `<source>` list in
 #   `phpunit.xml` in the same change.
 # - `pest-command: composer test:unit`: the theme has a Unit suite and no Integration suite.
+# - `floor-lint: true` with a `floor-lint-command`: the chain's `floor-lint` job parses, under PHP 8.2 (the
+#   input's default and the supported floor), every PHP file the GitHub download holds: `git archive` of the
+#   checked-out commit with the `.gitattributes` keep-list applied, the same set the download-archive check reads.
+#   Development files (`rector.php`, `phpstan-stubs.php`, the synced scripts) are left out, since no site runs them.
+#   It fails when it lints no file. This replaced the plain `lint-floor` job (UAMS-Web/news-uams#113).
 # - `download-archive: true`: fails when the GitHub download holds a file the theme does not run (the keep-list
 #   in `.gitattributes`; the `download-archive-check` skill). The chain's default command names
 #   `scripts/check-download-archive.mjs`, so the call passes the skill's script.
@@ -34,7 +34,7 @@ name: CI
 #
 # The shared setup (PHP, the Composer cache, the locked install) lives in `.github/actions/setup/action.yml`.
 # Its PHP is 8.4, the development PHP pinned in `config.platform.php`; the supported floor (8.2) is checked
-# by `lint-floor`.
+# by the chain's `floor-lint` job.
 #
 # This theme uses a single-branch flow: an issue branch opens one pull request to `master`.
 # The workflow runs for every pull request, for a push to `master`, and once a week on a schedule.
@@ -68,39 +68,19 @@ jobs:
       linux-only: false
       mutate-paths: functions.php thinstrip.php content.php content-post.php front-page.php sidebar.php category-education-research-feature.php category-health.php category-heres-to-your-health.php category-news-release.php category-patient-stories.php category-university.php
       pest-command: composer test:unit
+      floor-lint: true
+      floor-lint-command: >-
+        set -o pipefail; count=0;
+        while IFS= read -r f; do php -l "$f" > /dev/null || exit 1; count=$((count + 1)); done
+        < <(git archive --worktree-attributes HEAD | tar -t | grep '\.php$');
+        echo "linted $count shipped PHP files"; [ "$count" -gt 0 ]
       download-archive: true
       download-archive-command: node .claude/skills/download-archive-check/check-download-archive.mjs
-
-  lint-floor:
-    name: lint-floor
-    # Legs: Linux only. It parses PHP source with the PHP it runs under; the result does not depend on the platform.
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v7
-
-      # The supported floor, with no Composer install.
-      - uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.2'
-          coverage: none
-
-      # Fails, naming the file, when a shipped PHP file uses syntax PHP 8.2 cannot parse.
-      - name: Parse every shipped PHP file on PHP 8.2
-        run: |
-          set -o pipefail
-          count=0
-          while IFS= read -r -d '' f; do
-            php -l "$f" > /dev/null || exit 1
-            count=$((count + 1))
-          done < <(find . -name '*.php' -not -path './vendor/*' -not -path './tests/*' -not -path './.git/*' -print0)
-          echo "linted $count files"
-          [ "$count" -gt 0 ]
 
   # The one check a ruleset requires from this workflow. Keep `needs:` listing every other job in the file.
   ci:
     name: CI
-    needs: [checks, lint-floor]
+    needs: [checks]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
