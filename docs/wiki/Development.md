@@ -25,6 +25,7 @@ PHP 8.4 is the development version (`config.platform.php`); the theme supports 8
 | `composer test:refactor` | Previews Rector without changing files (`composer refactor` applies it). |
 | `composer stan` | PHPStan, with the WordPress extension and stubs. |
 | `composer mutate` | Pest mutation testing over the first-party PHP files. Needs a coverage driver. |
+| `npm run spell` | The spell check: cspell over the repository's prose and code with `cspell.json` and `project-words.txt`. Run `npm ci` once first. |
 
 The same checks run in CI on every pull request, from the shared job chain in `UAMS-Web/uams-ci-workflows`, including a lint, under PHP 8.2, of every PHP file the download holds. The `CI` check must pass before a pull request can merge.
 

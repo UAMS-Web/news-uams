@@ -26,6 +26,9 @@ name: CI
 #
 # The shared workflow is pinned to a release tag (v0.28.2), so it takes a change when this file does.
 #
+# Kept as a job of its own, beside the call:
+# - `spell` (`Spell check`) runs cspell; the chain has no spell job.
+#
 # The `CI` job at the end `needs:` every other job, runs `if: always()`, and fails unless every needed job
 # reports `success`. A ruleset requires `CI` (with `Attribution footer` and `Closing keywords`, reported by the
 # two pull-request-body workflows beside this file), so a job can be renamed or added by editing only the
@@ -76,10 +79,26 @@ jobs:
       download-archive: true
       download-archive-command: node .claude/skills/download-archive-check/check-download-archive.mjs
 
+  # The spell check, as the synced spell-check skill ships it: `npm run spell` runs cspell with `cspell.json`
+  # and `project-words.txt`, and fails when it checks fewer files than `MINIMUM_FILES` in `scripts/spell.mjs`
+  # (UAMS-Web/news-uams#116). It needs no PHP.
+  spell:
+    name: Spell check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run spell
+
   # The one check a ruleset requires from this workflow. Keep `needs:` listing every other job in the file.
   ci:
     name: CI
-    needs: [checks]
+    needs: [checks, spell]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
