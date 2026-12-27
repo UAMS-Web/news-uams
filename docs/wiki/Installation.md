@@ -2,8 +2,6 @@
 
 <!-- cspell:ignore uams -->
 
-Written against v1.4.2.
-
 At the end of this page the theme is active on a WordPress site, with every plugin it reads from in place and no warning on the dashboard.
 
 ## Requirements
