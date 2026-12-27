@@ -32,6 +32,7 @@
         "test": [
             "@test:unit"
         ],
+        "test:mutation-instrument": "php .claude/skills/pcov-setup/scripts/check-mutation-instrument.php --source=functions.php",
         "test:pint": "pint --test",
         "test:refactor": "rector --dry-run",
         "test:refactor:sweep": "rector --dry-run --clear-cache --config=rector-sweep.php",
@@ -44,6 +45,7 @@
         "refactor:sweep": "Apply Rector (sweep profile); review the diff.",
         "mutate": "Run Pest mutation testing over the first-party PHP files.",
         "test": "Run the Pest unit suite.",
+        "test:mutation-instrument": "Check that a mutant child launches and reaches test discovery, copying functions.php so the default-invocation probe runs.",
         "test:pint": "Check formatting with Pint without changing files.",
         "test:refactor": "Preview Rector (gating profile) without changing files.",
         "test:refactor:sweep": "Preview Rector (sweep profile) without changing files.",
