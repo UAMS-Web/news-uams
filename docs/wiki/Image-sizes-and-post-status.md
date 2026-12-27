@@ -2,8 +2,6 @@
 
 <!-- cspell:ignore dashicon uams -->
 
-Written against v1.4.2.
-
 ## Image sizes
 
 Registered with `add_image_size()`, all hard-cropped. WordPress makes each size when an image is uploaded; images uploaded before a size existed need their thumbnails regenerated.
