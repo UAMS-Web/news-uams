@@ -25,7 +25,7 @@ name: CI
 # - `changed-tests` is not passed: the chain's default runs it over `tests/Unit`, and the Unit suite needs
 #   neither WordPress nor a database (`tests/bootstrap.php` declares the WordPress classes it touches).
 #
-# The shared workflow is pinned to a release tag (v0.28.2), so it takes a change when this file does.
+# The shared workflow is pinned to a release tag, so it takes a change when this file does.
 #
 # The `CI` job at the end `needs:` every other job, runs `if: always()`, and fails unless every needed job
 # reports `success`. A ruleset requires `CI` (with `Attribution footer` and `Closing keywords`, reported by the
@@ -62,7 +62,7 @@ permissions:
 
 jobs:
   checks:
-    # Reported as `checks / <job> (<operating system>)`. Pinned to release tag v0.28.2.
+    # Reported as `checks / <job> (<operating system>)`. Pinned to a release tag.
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.39.6
     with:
       linux-only: false
